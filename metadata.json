@@ -1,0 +1,6 @@
+{
+  "name": "ScriptAI - Générateur de Scripts Vidéo IA",
+  "description": "Générateur intelligent de scripts vidéo optimisés pour YouTube, TikTok, Instagram et LinkedIn.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
