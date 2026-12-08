@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Loader2, Clapperboard, History } from 'lucide-react';
+import { Clapperboard, History } from 'lucide-react';
 import ScriptGenerator from './components/ScriptGenerator';
 import HistoryView from './components/HistoryView';
 
 export default function App() {
-  const [loading, setLoading] = useState(false);
   const [currentView, setCurrentView] = useState<'generator' | 'history'>('generator');
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
 
@@ -16,14 +15,6 @@ export default function App() {
     }
   }, [theme]);
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-slate-900 flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-blue-500 animate-spin" />
-      </div>
-    );
-  }
-
   return (
     <div className={`min-h-screen ${theme === 'dark' ? 'bg-slate-900 text-slate-200' : 'bg-slate-50 text-slate-900'} flex`}>
       {/* Sidebar */}
@@ -32,7 +23,7 @@ export default function App() {
           <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center shadow-lg shadow-blue-500/20">
             <Clapperboard className="w-5 h-5 text-white" />
           </div>
-          <span className="font-bold text-xl tracking-tight text-white">ScriptAI</span>
+          <span className={`font-bold text-xl tracking-tight ${theme === 'dark' ? 'text-white' : 'text-slate-900'}`}>ScriptAI</span>
         </div>
 
         <nav className="flex-1 px-4 py-6 space-y-1">
@@ -58,16 +49,30 @@ export default function App() {
       {/* Main Content */}
       <main className="flex-1 min-h-screen overflow-y-auto">
         {/* Mobile Header */}
-        <header className={`md:hidden h-16 border-b ${theme === 'dark' ? 'border-slate-800 bg-slate-900/50' : 'border-slate-200 bg-white/50'} backdrop-blur-sm sticky top-0 z-10 flex items-center justify-between px-4`}>
+        <header className={`md:hidden h-16 border-b ${theme === 'dark' ? 'border-slate-800 bg-slate-950/90' : 'border-slate-200 bg-white/90'} backdrop-blur-sm sticky top-0 z-10 flex items-center justify-between px-4`}>
           <div className="flex items-center gap-2">
             <Clapperboard className="w-6 h-6 text-blue-500" />
             <span className="text-lg font-semibold tracking-tight">ScriptAI</span>
           </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setCurrentView('generator')}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${currentView === 'generator' ? 'bg-blue-600 text-white' : theme === 'dark' ? 'text-slate-400 hover:bg-slate-800' : 'text-slate-600 hover:bg-slate-100'}`}
+            >
+              Générateur
+            </button>
+            <button
+              onClick={() => setCurrentView('history')}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${currentView === 'history' ? 'bg-blue-600 text-white' : theme === 'dark' ? 'text-slate-400 hover:bg-slate-800' : 'text-slate-600 hover:bg-slate-100'}`}
+            >
+              Historique
+            </button>
+          </div>
         </header>
 
-        <div className="p-4 md:p-6 lg:p-8 max-w-6xl mx-auto h-[calc(100vh-4rem)] md:h-screen">
+        <div className="p-4 md:p-6 lg:p-8 max-w-6xl mx-auto">
           {currentView === 'generator' && <ScriptGenerator theme={theme} setTheme={setTheme} />}
-          {currentView === 'history' && <HistoryView />}
+          {currentView === 'history' && <HistoryView theme={theme} />}
         </div>
       </main>
     </div>

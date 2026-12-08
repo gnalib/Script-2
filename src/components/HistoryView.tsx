@@ -3,13 +3,16 @@ import { Loader2, FileText, Calendar, Trash2 } from 'lucide-react';
 import { motion } from 'motion/react';
 import type { VideoScript } from '../types';
 
-export default function HistoryView() {
+interface HistoryViewProps {
+  theme: 'dark' | 'light';
+}
+
+export default function HistoryView({ theme }: HistoryViewProps) {
   const [scripts, setScripts] = useState<VideoScript[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  // Simple check since it's injected via App
-  const isDark = document.documentElement.classList.contains('dark');
+  const isDark = theme === 'dark';
 
   const loadScripts = async () => {
     setLoading(true);
@@ -69,8 +72,8 @@ export default function HistoryView() {
     <div className="space-y-6">
       <div className="flex justify-between items-center mb-8">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight text-white font-display">Historique des Scripts</h2>
-          <p className={`mt-1 text-xs font-bold uppercase tracking-wider ${isDark ? 'text-slate-500' : 'text-slate-500'}`}>Retrouvez vos précédentes générations.</p>
+          <h2 className={`text-3xl font-bold tracking-tight font-display ${isDark ? 'text-white' : 'text-slate-900'}`}>Historique des Scripts</h2>
+          <p className="mt-1 text-xs font-bold uppercase tracking-wider text-slate-500">Retrouvez vos précédentes générations.</p>
         </div>
       </div>
 
@@ -118,7 +121,7 @@ export default function HistoryView() {
                 <div className="flex gap-2">
                   <button
                     onClick={() => handleDelete(script.id)}
-                    className={`p-1.5 rounded-lg transition opacity-0 group-hover:opacity-100 ${isDark ? 'text-slate-500 hover:text-red-400 hover:bg-red-500/10' : 'text-slate-400 hover:text-red-500 hover:bg-red-50'}`}
+                    className={`p-1.5 rounded-lg transition opacity-100 md:opacity-0 md:group-hover:opacity-100 ${isDark ? 'text-slate-500 hover:text-red-400 hover:bg-red-500/10' : 'text-slate-400 hover:text-red-500 hover:bg-red-50'}`}
                     title="Supprimer"
                   >
                     <Trash2 className="w-4 h-4" />
