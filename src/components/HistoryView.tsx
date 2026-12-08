@@ -7,18 +7,30 @@ export default function HistoryView() {
   const [scripts, setScripts] = useState<VideoScript[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   // Simple check since it's injected via App
   const isDark = document.documentElement.classList.contains('dark');
 
   const loadScripts = async () => {
     setLoading(true);
+    setError('');
     try {
       const existingScriptsStr = localStorage.getItem('scripts');
-      const existingScripts: VideoScript[] = existingScriptsStr ? JSON.parse(existingScriptsStr) : [];
-      setScripts(existingScripts);
+      if (!existingScriptsStr) {
+        setScripts([]);
+        return;
+      }
+      const parsed = JSON.parse(existingScriptsStr);
+      if (!Array.isArray(parsed)) {
+        localStorage.removeItem('scripts');
+        setScripts([]);
+        return;
+      }
+      setScripts(parsed);
     } catch (err: any) {
-      console.error(err);
-      setError("Impossible de charger l'historique.");
+      console.error('Invalid scripts JSON in localStorage:', err);
+      localStorage.removeItem('scripts');
+      setScripts([]);
     } finally {
       setLoading(false);
     }
@@ -28,17 +40,21 @@ export default function HistoryView() {
     loadScripts();
   }, []);
 
-  const handleDelete = async (id: string) => {
-    if (confirm("Voulez-vous vraiment supprimer ce script ?")) {
-      try {
-        const updatedScripts = scripts.filter(s => s.id !== id);
-        localStorage.setItem('scripts', JSON.stringify(updatedScripts));
-        setScripts(updatedScripts);
-      } catch (err) {
-        console.error(err);
-        alert("Erreur lors de la suppression");
-      }
+  const handleDelete = (id: string) => {
+    try {
+      const updatedScripts = scripts.filter(s => s.id !== id);
+      localStorage.setItem('scripts', JSON.stringify(updatedScripts));
+      setScripts(updatedScripts);
+    } catch (err) {
+      console.error(err);
+      setError("Erreur lors de la suppression du script.");
     }
+  };
+
+  const handleCopy = (script: VideoScript) => {
+    navigator.clipboard.writeText(script.content);
+    setCopiedId(script.id);
+    setTimeout(() => setCopiedId(null), 2000);
   };
 
   if (loading) {
@@ -108,13 +124,16 @@ export default function HistoryView() {
                     <Trash2 className="w-4 h-4" />
                   </button>
                   <button
-                    onClick={() => {
-                      navigator.clipboard.writeText(script.content);
-                      alert('Contenu copié !');
-                    }}
-                    className={`px-3 py-1.5 text-xs font-bold rounded-lg transition ${isDark ? 'bg-slate-900 border border-slate-800 hover:bg-slate-800 text-slate-300' : 'bg-slate-100 border border-slate-200 hover:bg-slate-200 text-slate-700'}`}
+                    onClick={() => handleCopy(script)}
+                    className={`px-3 py-1.5 text-xs font-bold rounded-lg transition ${
+                      copiedId === script.id
+                        ? 'bg-green-500/10 border border-green-500/20 text-green-500'
+                        : isDark
+                          ? 'bg-slate-900 border border-slate-800 hover:bg-slate-800 text-slate-300'
+                          : 'bg-slate-100 border border-slate-200 hover:bg-slate-200 text-slate-700'
+                    }`}
                   >
-                    Copier
+                    {copiedId === script.id ? 'Copié !' : 'Copier'}
                   </button>
                 </div>
               </div>

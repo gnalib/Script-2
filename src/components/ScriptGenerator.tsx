@@ -19,12 +19,14 @@ export default function ScriptGenerator({ theme, setTheme }: ScriptGeneratorProp
   
   const [loading, setLoading] = useState(false);
   const [generatedScript, setGeneratedScript] = useState('');
+  const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
 
   const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setGeneratedScript('');
+    setError('');
     
     try {
       const response = await fetch('/api/generate-script', {
@@ -32,9 +34,29 @@ export default function ScriptGenerator({ theme, setTheme }: ScriptGeneratorProp
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ topic, language, duration, style, targetAudience, platform })
       });
-      
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Failed to generate');
+
+      const rawText = await response.text();
+      let data: { script?: string; error?: string } | null = null;
+
+      if (rawText) {
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          throw new Error(
+            response.ok
+              ? 'Réponse serveur invalide (format JSON attendu).'
+              : `Erreur serveur (${response.status}). Veuillez réessayer.`
+          );
+        }
+      }
+
+      if (!response.ok) {
+        throw new Error(data?.error || `Échec de la génération (code ${response.status}).`);
+      }
+
+      if (!data || typeof data.script !== 'string' || !data.script.trim()) {
+        throw new Error('Le serveur a retourné une réponse vide.');
+      }
       
       setGeneratedScript(data.script);
       
@@ -47,12 +69,20 @@ export default function ScriptGenerator({ theme, setTheme }: ScriptGeneratorProp
         created_at: new Date().toISOString()
       };
       
-      const existingScriptsStr = localStorage.getItem('scripts');
-      const existingScripts: VideoScript[] = existingScriptsStr ? JSON.parse(existingScriptsStr) : [];
+      let existingScripts: VideoScript[] = [];
+      try {
+        const existingScriptsStr = localStorage.getItem('scripts');
+        const parsed = existingScriptsStr ? JSON.parse(existingScriptsStr) : [];
+        if (Array.isArray(parsed)) {
+          existingScripts = parsed;
+        }
+      } catch {
+        existingScripts = [];
+      }
       localStorage.setItem('scripts', JSON.stringify([newScript, ...existingScripts]));
       
     } catch (err: any) {
-      alert("Erreur lors de la génération : " + err.message);
+      setError(err?.message || 'Erreur inconnue lors de la génération.');
     } finally {
       setLoading(false);
     }
@@ -181,6 +211,12 @@ export default function ScriptGenerator({ theme, setTheme }: ScriptGeneratorProp
                 />
               </div>
             </div>
+
+            {error && (
+              <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+                Erreur lors de la génération : {error}
+              </div>
+            )}
 
             <button
               type="submit"
